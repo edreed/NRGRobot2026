@@ -25,20 +25,22 @@ import com.nrg948.actuator.Motors;
 import com.nrg948.actuator.NullMotorAdapter;
 import com.nrg948.dashboard.annotations.DashboardCommand;
 import com.nrg948.dashboard.annotations.DashboardDefinition;
+import com.nrg948.dashboard.annotations.DashboardEncoder;
 import com.nrg948.dashboard.annotations.DashboardPIDController;
 import com.nrg948.dashboard.annotations.DashboardRadialGauge;
 import com.nrg948.dashboard.annotations.DashboardTextDisplay;
 import com.nrg948.dashboard.model.DataBinding;
 import com.nrg948.preferences.PIDControllerPreference;
 import com.nrg948.sensor.RelativeEncoder;
-import edu.wpi.first.math.controller.SimpleMotorFeedforward;
-import edu.wpi.first.math.util.Units;
-import edu.wpi.first.wpilibj2.command.Command;
-import edu.wpi.first.wpilibj2.command.Commands;
-import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import frc.robot.RobotPreferences;
 import frc.robot.RobotSelector;
 import java.util.Map;
+import org.wpilib.command2.Command;
+import org.wpilib.command2.Commands;
+import org.wpilib.command2.SubsystemBase;
+import org.wpilib.hardware.bus.CANPort;
+import org.wpilib.math.controller.SimpleMotorFeedforward;
+import org.wpilib.math.util.UnitConversions;
 
 @DashboardDefinition
 public final class Intake extends SubsystemBase implements ActiveSubsystem {
@@ -51,7 +53,7 @@ public final class Intake extends SubsystemBase implements ActiveSubsystem {
               RobotSelector.PracticeRobot2026, Motors.KrakenX60),
           Motors.NullMotor);
 
-  private static final double WHEEL_DIAMETER = Units.inchesToMeters(2.06);
+  private static final double WHEEL_DIAMETER = UnitConversions.inchesToMeters(2.06);
   private static final double GEAR_RATIO = isCompBot() ? (34.0 / 18.0) * (24.0 / 36.0) : 1;
   private static final double METERS_PER_REVOLUTION = (WHEEL_DIAMETER * Math.PI) / GEAR_RATIO;
 
@@ -63,11 +65,12 @@ public final class Intake extends SubsystemBase implements ActiveSubsystem {
   private static final double MAX_VELOCITY = MOTOR.getFreeSpeedRPM() * METERS_PER_REVOLUTION / 60.0;
 
   private final MotorController motor =
-      MOTOR.newController("/Intake/Motor", INTAKE_ID, MOTOR_CONFIG, CURRENT_CONFIG);
+      MOTOR.newController("/Intake/Motor", CANPort.CAN_D0, INTAKE_ID, MOTOR_CONFIG, CURRENT_CONFIG);
 
   @SuppressWarnings("unused")
   private final MotorController follower;
 
+  @DashboardEncoder(title = "Intake Encoder", column = 2, row = 3, width = 2, height = 2)
   private final RelativeEncoder encoder = motor.getEncoder();
 
   private final double KS = MOTOR.getKs();
@@ -159,7 +162,7 @@ public final class Intake extends SubsystemBase implements ActiveSubsystem {
   @Override
   public void disable() {
     goalVelocity = 0;
-    motor.stopMotor();
+    motor.disable();
   }
 
   @Override
@@ -183,7 +186,7 @@ public final class Intake extends SubsystemBase implements ActiveSubsystem {
       motor.setVoltage(voltage);
 
     } else {
-      motor.stopMotor();
+      motor.disable();
     }
   }
 

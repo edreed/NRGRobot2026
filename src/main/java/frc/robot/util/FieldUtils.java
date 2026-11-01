@@ -7,21 +7,21 @@
  
 package frc.robot.util;
 
-import edu.wpi.first.apriltag.AprilTagFieldLayout;
-import edu.wpi.first.math.geometry.Pose2d;
-import edu.wpi.first.math.geometry.Pose3d;
-import edu.wpi.first.math.geometry.Rotation2d;
-import edu.wpi.first.math.geometry.Translation2d;
-import edu.wpi.first.math.util.Units;
 import frc.robot.RobotPreferences;
+import org.wpilib.fields.Field;
+import org.wpilib.math.geometry.Pose2d;
+import org.wpilib.math.geometry.Pose3d;
+import org.wpilib.math.geometry.Rotation2d;
+import org.wpilib.math.geometry.Translation2d;
+import org.wpilib.math.util.UnitConversions;
 
 public final class FieldUtils {
-  private static AprilTagFieldLayout FIELD_LAYOUT =
+  private static Field FIELD_LAYOUT =
       RobotPreferences.FIELD_LAYOUT_PREFERENCE.getValue().loadAprilTagFieldLayout();
 
-  private static final double FIELD_WIDTH = Units.inchesToMeters(317.69);
-  private static final double FIELD_LENGTH = Units.inchesToMeters(651.22);
-  private static final double ALLIANCE_LENGTH = Units.inchesToMeters(182.11);
+  private static final double FIELD_WIDTH = UnitConversions.inchesToMeters(317.69);
+  private static final double FIELD_LENGTH = UnitConversions.inchesToMeters(651.22);
+  private static final double ALLIANCE_LENGTH = UnitConversions.inchesToMeters(182.11);
 
   // offset of pass target from side wall and driver station wall (in meters)
   private static final double PASS_TARGET_OFFSET = 1.2;
@@ -40,7 +40,7 @@ public final class FieldUtils {
   private static final int BLUE_HUB_APRILTAG = 26;
 
   // distance (in meters) between the hub's middle april tag and the hub's center
-  private static final double APRIL_TAG_TO_HUB = Units.inchesToMeters(47 / 2);
+  private static final double APRIL_TAG_TO_HUB = UnitConversions.inchesToMeters(47 / 2);
 
   private static final Translation2d RED_HUB_POSITION =
       FIELD_LAYOUT
@@ -57,8 +57,8 @@ public final class FieldUtils {
           .getTranslation()
           .plus(new Translation2d(APRIL_TAG_TO_HUB, 0));
 
-  /** {@return the {@link AprilTagFieldLayout} for the current competition year} */
-  public static AprilTagFieldLayout getFieldLayout() {
+  /** {@return the {@link Field} for the current competition year} */
+  public static Field getFieldLayout() {
     return FIELD_LAYOUT;
   }
 
@@ -119,6 +119,6 @@ public final class FieldUtils {
 
   /** {@return the initial orientation of the robot at the start of the match} */
   public static Rotation2d getInitialOrientation() {
-    return MatchUtil.isRedAlliance() ? Rotation2d.k180deg : Rotation2d.kZero;
+    return MatchUtil.isRedAlliance() ? Rotation2d.PI : Rotation2d.ZERO;
   }
 }

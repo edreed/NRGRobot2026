@@ -12,9 +12,10 @@ import static com.nrg948.actuator.MotorIdleMode.BRAKE;
 import static com.nrg948.actuator.Motors.KrakenX44;
 import static com.nrg948.actuator.Motors.KrakenX60;
 import static com.nrg948.drivetrain.SwerveModuleType.MK4I_L2;
-import static edu.wpi.first.math.util.Units.lbsToKilograms;
 import static frc.robot.Constants.RobotConstants.WHEEL_DIAMETER;
+import static org.wpilib.math.util.UnitConversions.lbsToKilograms;
 
+import com.ctre.phoenix6.CANBus;
 import com.ctre.phoenix6.configs.CANcoderConfiguration;
 import com.ctre.phoenix6.configs.CANcoderConfigurator;
 import com.ctre.phoenix6.hardware.CANcoder;
@@ -26,20 +27,21 @@ import com.nrg948.actuator.Motors;
 import com.nrg948.drivetrain.SwerveModuleType;
 import com.pathplanner.lib.config.ModuleConfig;
 import com.pathplanner.lib.config.RobotConfig;
-import edu.wpi.first.math.controller.ProfiledPIDController;
-import edu.wpi.first.math.controller.SimpleMotorFeedforward;
-import edu.wpi.first.math.geometry.Translation2d;
-import edu.wpi.first.math.kinematics.SwerveDriveKinematics;
-import edu.wpi.first.math.trajectory.TrapezoidProfile;
-import edu.wpi.first.math.trajectory.constraint.SwerveDriveKinematicsConstraint;
-import edu.wpi.first.units.Units;
-import edu.wpi.first.units.measure.AngularAcceleration;
-import edu.wpi.first.units.measure.AngularVelocity;
-import edu.wpi.first.units.measure.Distance;
-import edu.wpi.first.units.measure.LinearAcceleration;
-import edu.wpi.first.units.measure.LinearVelocity;
 import frc.robot.util.Gyro;
 import frc.robot.util.Pigeon2Gyro;
+import org.wpilib.hardware.bus.CANPort;
+import org.wpilib.math.controller.ProfiledPIDController;
+import org.wpilib.math.controller.SimpleMotorFeedforward;
+import org.wpilib.math.geometry.Translation2d;
+import org.wpilib.math.kinematics.SwerveDriveKinematics;
+import org.wpilib.math.trajectory.TrapezoidProfile;
+import org.wpilib.math.trajectory.constraint.SwerveDriveKinematicsConstraint;
+import org.wpilib.units.Units;
+import org.wpilib.units.measure.AngularAcceleration;
+import org.wpilib.units.measure.AngularVelocity;
+import org.wpilib.units.measure.Distance;
+import org.wpilib.units.measure.LinearAcceleration;
+import org.wpilib.units.measure.LinearVelocity;
 
 /** An enum representing the properties for the swerve drive base of a specific robot instance. */
 public enum RobotParameters {
@@ -560,14 +562,15 @@ public enum RobotParameters {
         double metersPerRotation = (getWheelDiameter() * Math.PI) / getDriveGearRatio();
         motorConfig = new MotorConfig(COUNTER_CLOCKWISE_POSITIVE, BRAKE, metersPerRotation);
 
-        return driveMotor.newController(logPrefix, motorID, motorConfig, DRIVE_CURRENT_CONFIG);
+        return driveMotor.newController(
+            logPrefix, CANPort.CAN_D0, motorID, motorConfig, DRIVE_CURRENT_CONFIG);
 
       default:
         double radiansPerRotation = (2 * Math.PI) / getSteeringGearRatio();
         motorConfig = new MotorConfig(getSteeringDirection(), BRAKE, radiansPerRotation);
 
         return steeringMotor.newController(
-            logPrefix, motorID, motorConfig, STEERING_CURRENT_CONFIG);
+            logPrefix, CANPort.CAN_D0, motorID, motorConfig, STEERING_CURRENT_CONFIG);
     }
   }
 
@@ -598,7 +601,7 @@ public enum RobotParameters {
    */
   public CANcoder getAngleEncoder(SwerveAngleEncoder angleEncoder) {
     int deviceID = getAngleEncoderId(angleEncoder);
-    CANcoder wheelAngleEncoder = new CANcoder(deviceID);
+    CANcoder wheelAngleEncoder = new CANcoder(deviceID, new CANBus(CANPort.CAN_D0));
     CANcoderConfigurator wheelAngleConfigurator = wheelAngleEncoder.getConfigurator();
     CANcoderConfiguration wheelAngleConfig = new CANcoderConfiguration();
 

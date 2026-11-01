@@ -13,6 +13,7 @@ import static frc.robot.Constants.RobotConstants.CANID.INTAKE_ARM_ID;
 import static frc.robot.Constants.RobotConstants.MAX_BATTERY_VOLTAGE;
 import static frc.robot.RobotPreferences.isCompBot;
 
+import com.ctre.phoenix6.CANBus;
 import com.ctre.phoenix6.configs.FeedbackConfigs;
 import com.ctre.phoenix6.configs.MotionMagicConfigs;
 import com.ctre.phoenix6.configs.MotorOutputConfigs;
@@ -39,14 +40,14 @@ import com.nrg948.dashboard.annotations.DashboardRadialGauge;
 import com.nrg948.dashboard.annotations.DashboardTextDisplay;
 import com.nrg948.dashboard.model.DataBinding;
 import com.nrg948.sensor.RelativeEncoder;
-import edu.wpi.first.math.MathUtil;
-import edu.wpi.first.math.util.Units;
-import edu.wpi.first.wpilibj2.command.Command;
-import edu.wpi.first.wpilibj2.command.Commands;
-import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import frc.robot.RobotPreferences;
 import frc.robot.RobotSelector;
 import java.util.Map;
+import org.wpilib.command2.Command;
+import org.wpilib.command2.Commands;
+import org.wpilib.command2.SubsystemBase;
+import org.wpilib.hardware.bus.CANPort;
+import org.wpilib.math.util.UnitConversions;
 
 @DashboardDefinition
 public final class IntakeArm extends SubsystemBase implements ActiveSubsystem {
@@ -57,7 +58,7 @@ public final class IntakeArm extends SubsystemBase implements ActiveSubsystem {
               RobotSelector.PracticeRobot2026, Motors.KrakenX60),
           Motors.NullMotor);
 
-  private static final double TOLERANCE = Units.degreesToRadians(2.5);
+  private static final double TOLERANCE = UnitConversions.degreesToRadians(2.5);
 
   private static final double GEAR_RATIO = isCompBot() ? 62.5 : 50.0;
   private static final double RADIANS_PER_ROTATION = 2 * Math.PI;
@@ -66,21 +67,22 @@ public final class IntakeArm extends SubsystemBase implements ActiveSubsystem {
       new MotorConfig(CLOCKWISE_POSITIVE, BRAKE, RADIANS_PER_ROTATION);
   private static final MotorCurrentConfig CURRENT_CONFIG = new MotorCurrentConfig();
 
-  private static final double MASS = Units.lbsToKilograms(8.108);
-  private static final double LENGTH = Units.inchesToMeters(11.8);
+  private static final double MASS = UnitConversions.lbsToKilograms(8.108);
+  private static final double LENGTH = UnitConversions.inchesToMeters(11.8);
   private static final double MAX_VELOCITY =
       (RADIANS_PER_ROTATION * MOTOR.getFreeSpeedRPM()) / 60.0;
   private static final double MAX_ACCELERATION =
       (MOTOR.getStallTorque() * GEAR_RATIO) / ((MASS * LENGTH * LENGTH) / 3.0);
 
-  public static final double STOW_ANGLE = Units.degreesToRadians(isCompBot() ? 129.0 : 140);
-  public static final double HALF_STOW_ANGLE = Units.degreesToRadians(55);
-  public static final double BUMP_ANGLE = Units.degreesToRadians(isCompBot() ? 12 : 28);
-  public static final double EXTENDED_ANGLE = Units.degreesToRadians(0);
-  public static final double MIN_ANGLE = Units.degreesToRadians(0);
+  public static final double STOW_ANGLE =
+      UnitConversions.degreesToRadians(isCompBot() ? 129.0 : 140);
+  public static final double HALF_STOW_ANGLE = UnitConversions.degreesToRadians(55);
+  public static final double BUMP_ANGLE = UnitConversions.degreesToRadians(isCompBot() ? 12 : 28);
+  public static final double EXTENDED_ANGLE = UnitConversions.degreesToRadians(0);
+  public static final double MIN_ANGLE = UnitConversions.degreesToRadians(0);
   public static final double MAX_ANGLE = STOW_ANGLE;
 
-  private final TalonFX talonFX = new TalonFX(INTAKE_ARM_ID);
+  private final TalonFX talonFX = new TalonFX(INTAKE_ARM_ID, new CANBus(CANPort.CAN_D0));
   private MotorController motor;
 
   private final RelativeEncoder encoder;
@@ -194,7 +196,7 @@ public final class IntakeArm extends SubsystemBase implements ActiveSubsystem {
    * @param angle angle in radians
    */
   public void setGoalAngle(double angle) {
-    angle = MathUtil.clamp(angle, MIN_ANGLE, MAX_ANGLE);
+    angle = Math.clamp(angle, MIN_ANGLE, MAX_ANGLE);
     goalAngle = angle;
     enabled = true;
 

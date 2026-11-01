@@ -12,11 +12,6 @@ import static frc.robot.RobotPreferences.isCompBot;
 import com.nrg948.actuator.MotorCurrentConfig;
 import com.nrg948.actuator.MotorIdleMode;
 import com.nrg948.dashboard.annotations.DashboardTab;
-import edu.wpi.first.math.util.Units;
-import edu.wpi.first.util.datalog.StringLogEntry;
-import edu.wpi.first.wpilibj.DataLogManager;
-import edu.wpi.first.wpilibj2.command.CommandScheduler;
-import edu.wpi.first.wpilibj2.command.Subsystem;
 import frc.robot.Constants.RobotConstants.CANID;
 import frc.robot.RobotPreferences;
 import java.util.ArrayList;
@@ -24,6 +19,11 @@ import java.util.Arrays;
 import java.util.Map;
 import java.util.Optional;
 import java.util.stream.Collectors;
+import org.wpilib.command2.CommandScheduler;
+import org.wpilib.command2.Subsystem;
+import org.wpilib.datalog.StringLogEntry;
+import org.wpilib.math.util.UnitConversions;
+import org.wpilib.system.DataLogManager;
 
 public final class Subsystems {
 
@@ -47,7 +47,7 @@ public final class Subsystems {
       modes = {"Testing"})
   public final Shooter shooter = new Shooter();
 
-  private static final double ROLLER_DIAMETER = Units.inchesToMeters(1.25);
+  private static final double ROLLER_DIAMETER = UnitConversions.inchesToMeters(1.25);
 
   private static final MotorCurrentConfig COMP_INDEXER_CURRENT_CONFIG =
       new MotorCurrentConfig(60.0, 60.0, true);

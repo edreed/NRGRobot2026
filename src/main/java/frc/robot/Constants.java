@@ -9,8 +9,8 @@ package frc.robot;
 
 import static frc.robot.RobotPreferences.isCompBot;
 
-import edu.wpi.first.units.Units;
-import edu.wpi.first.units.measure.Distance;
+import org.wpilib.units.Units;
+import org.wpilib.units.measure.Distance;
 
 /**
  * The Constants class provides a convenient place for teams to hold robot-wide numerical or boolean
